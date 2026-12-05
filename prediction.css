@@ -1367,6 +1367,44 @@
     height: calc(100vh - 24px);
   }
 
+  /* Rounded look shared with the live column on the right; #tabs outranks jQuery UI's corner classes. */
+  .videoChooserSection #tabs {
+    border: 1px solid #ff9b51;
+    border-radius: 12px;
+    padding: 6px;
+  }
+
+  .videoChooserSection #tabs .ui-tabs-nav li {
+    border: 1px solid #ff9b51;
+    border-radius: 8px;
+    margin: 0 4px 4px 0;
+    padding: 0;
+  }
+
+  .videoChooserSection #tabs .ui-tabs-nav li.ui-tabs-active {
+    border-color: #5c152f;
+  }
+
+  .videoChooserSection #tabs .ui-tabs-anchor {
+    padding: 3px 8px;
+  }
+
+  .videoChooserSection #tabs .ui-tabs-panel {
+    border-radius: 12px;
+    margin: 2px 0 0;
+  }
+
+  .videoChooserSection input[type=button],
+  .videoChooserSection input[type=text],
+  .videoChooserSection select {
+    border-radius: 8px;
+  }
+
+  .videoChooserSection input[type=button] {
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
   #tabs>div {
     overflow: auto;
   }
