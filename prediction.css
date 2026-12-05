@@ -467,20 +467,22 @@
     width: 300px;
   }
 
+  /* Measured from the viewport, not the theme's inset content box: 10px from the screen edge,
+     and 13px clear of the generator square, which keeps the corner coins visible. */
   .liveSection {
     position: absolute;
-    right: 0;
+    right: calc((100% - 100vw)/2 + 10px);
     top: 0;
     height: 100vh;
     z-index: 100;
-    width: calc((100% - 100vh)/2) !important;
+    width: calc((100vw - 100vh)/2 - 23px) !important;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
 
   .liveSection.pyramidPerson {
-    width: calc((100% - 143vh)/2) !important;
+    width: calc((100vw - 143vh)/2 - 23px) !important;
   }
 
   .cryptoPrices {
@@ -596,14 +598,12 @@
     cursor: pointer;
   }
 
-  /* Edge to edge: cancel the panel's 10px side padding and keep 16:9 for the wider box. */
   .livePanel .aspect-ratio {
-    margin: 6px -10px 0;
-    width: calc(100% + 20px);
-    padding-bottom: calc(56.25% + 11.25px);
+    margin-top: 6px;
   }
 
   .livePanel .aspect-ratio iframe {
+    border-radius: 8px;
     border: 0;
   }
 
