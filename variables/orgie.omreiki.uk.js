@@ -4,10 +4,6 @@ let pyramidUpperImages = [
 	{"name": "wings", "url": "https://orgie.omreiki.uk/wp-content/uploads/2024/02/wings.png" }
 ]
 
-let liveTransmissions = [
-	{"page": "orgie", "type": "embedLink", "name": "Ocean Waves", "url": "https://www.youtube.com/embed/gf6SK0NObfI"},
-]
-
 let videosForFocus = [
 	{ id: "https://orgie.omreiki.uk/wp-content/uploads/2024/01/cleosq.webm", name: "Cleo", mode: "isvideo"},
 	{ id: "b_iN48T00lE", name: "Cleopatra Autogenic Time Crystal Ocean and Sound" },

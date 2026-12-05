@@ -421,13 +421,80 @@ jQuery(document).ready(function ($) {
         <input class="hideMantraButton button" type="button" value="Live"  />
       </div>`).appendTo($liveSection);
 
-  $(document).on('click', '.hideLiveButton', function () {
-    $('#lives').toggle();
+  // The two LIVE buttons: the first shows a live stream as video, the second plays one as
+  // sound only (or shows the chart). The list of streams that are live right now is refreshed
+  // every 15 min by .github/workflows/live-streams.yml, so links never need editing.
+  const LIVE_STREAMS_URL = 'https://raw.githubusercontent.com/twistorli/quantum_generator/live-data/live-streams.json';
+  const livePanels = [
+    { button: '.hideLiveButton', storageKey: 'liveVideoPick', audioOnly: false },
+    { button: '.hideMantraButton', storageKey: 'liveAudioPick', audioOnly: true }
+  ];
+
+  livePanels.forEach(panel => {
+    panel.$panel = $('<div class="livePanel"></div>').hide().appendTo($liveSection);
+    $(document).on('click', panel.button, () => panel.$panel.toggle());
   });
 
-  $(document).on('click', '.hideMantraButton', function () {
-    $('.hideMantraButton').toggle();
-  });
+  $.getJSON(LIVE_STREAMS_URL)
+    .done(data => livePanels.forEach(panel => renderLivePanel(panel, data)))
+    .fail(error => console.error('Error fetching live streams:', error));
+
+  function renderLivePanel(panel, data) {
+    // If the scheduled job stops (e.g. GitHub pauses it), don't list streams that have long ended.
+    const stale = Date.now() - Date.parse(data.updated) > 2 * 60 * 60 * 1000;
+    const $select = $('<select class="liveSelect"></select>').appendTo(panel.$panel);
+    $('<option>', { value: '', text: panel.audioOnly ? '~ Live audio ~' : '~ Live video ~' }).appendTo($select);
+
+    data.channels.forEach(channel => {
+      if (stale || !channel.live.length) {
+        $('<option>', { disabled: true, text: `${channel.name} – no live stream now` }).appendTo($select);
+        return;
+      }
+      const $group = $('<optgroup>', { label: channel.name }).appendTo($select);
+      channel.live.forEach(stream => {
+        $('<option>', { value: stream.videoId, text: stream.title, 'data-channel': channel.channelId }).appendTo($group);
+      });
+    });
+    if (data.chart) $('<option>', { value: 'chart', text: data.chart.name }).appendTo($select);
+
+    const $controls = $('<div class="liveControls"></div>').appendTo(panel.$panel);
+    const $player = $('<div class="aspect-ratio"></div>').hide().appendTo(panel.$panel);
+
+    const play = () => {
+      const value = $select.val();
+      $player.empty().hide();
+      if (!value) return;
+      const src = value === 'chart' ? data.chart.url : `https://www.youtube-nocookie.com/embed/${value}?autoplay=1`;
+      $('<iframe>', {
+        src: src,
+        allow: 'autoplay; encrypted-media; fullscreen',
+        allowfullscreen: true,
+        referrerpolicy: 'strict-origin-when-cross-origin'
+      }).appendTo($player);
+      $player.toggleClass('liveHidden', panel.audioOnly && value !== 'chart').show();
+    };
+
+    $('<input>', { type: 'button', class: 'button', value: 'Play' }).on('click', play).appendTo($controls);
+    $('<input>', { type: 'button', class: 'button', value: 'Stop' }).on('click', () => $player.empty().hide()).appendTo($controls);
+
+    $select.on('change', () => {
+      const $option = $select.find('option:selected');
+      try {
+        localStorage.setItem(panel.storageKey, JSON.stringify({ value: $select.val(), channel: $option.data('channel') }));
+      } catch (e) { } // localStorage can be blocked (private mode); the pick is then just not remembered
+      play();
+    });
+
+    // Restore the visitor's last pick without starting playback (browsers block autoplay with sound).
+    // If that stream has ended, take another live stream of the same channel.
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(panel.storageKey)); } catch (e) { } // blocked or corrupt: start fresh
+    if (saved && saved.value) {
+      const $same = $select.find('option').filter((i, o) => o.value === saved.value);
+      const $sameChannel = $select.find('option').filter((i, o) => saved.channel && $(o).data('channel') === saved.channel);
+      $select.val(($same.length ? $same : $sameChannel).first().val() || '');
+    }
+  }
 
 
 
