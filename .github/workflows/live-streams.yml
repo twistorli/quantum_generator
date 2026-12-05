@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
+  # Publish config changes (channels, chart URL) at once instead of waiting for the schedule.
+  push:
+    branches: [main]
+    paths: [data/live-channels.json, scripts/live-streams.mjs]
 
 permissions:
   contents: write
