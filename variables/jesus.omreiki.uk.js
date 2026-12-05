@@ -2,12 +2,6 @@ let customSideText = "JESUS";
 let sideTextsOptions = ["JESUS", "HOLY"];
 let randomBackgroundMiddle = "calc(50vh + 50px)";
 
-let liveTransmissions = [
-	{"page": "Jesus", "type": "embedLink", "name": "Faustyna", "url": "https://www.youtube.com/embed/Q_wF0dNeUHc"},
-	{"page": "Jesus", "type": "embedLink", "name": "Niepokalanów", "url": "https://www.youtube.com/embed/J8NzgrmGH_Q"},
-	{"page": "Jesus", "type": "embedLink", "name": "Lourdes", "url": "https://www.youtube.com/embed/Zz2lqOMiBeo"},
-]
-
 let defaultSession = [
 	
 	{"page": "Jesus", "name":"Jesus Lungs", "Session time":"Sat, 06 Jan 2024 19:06:22 GMT","Focus Text":"Χριστός σε εμπιστεύομαι","videoId":"yT6D7U9T1rY","videoMode":"undefined","imageData":"url(\"https://jesus.omreiki.uk/wp-content/uploads/2023/01/Jesus-Healthy-Lungs.webp\")","ImageCaption":"άγιος άγιος","sideText":"Χριστός","people":[{"role":"therapist","data":"url(\"https://jesus.omreiki.uk/wp-content/uploads/2024/01/shroudgif.gif\")"},{"role":"person1","data":"url(\"https://jesus.omreiki.uk/wp-content/uploads/2024/01/JesusLungs.png\")"},{"role":"person2","data":"url(\"https://jesus.omreiki.uk/wp-content/uploads/2022/12/la.jpg\")"},{"role":"person3","data":"url(\"https://jesus.omreiki.uk/wp-content/uploads/2024/01/ImageToStl.com_orto_xl_jesus_gold_up.gif\")"},{"role":"person4","data":"url(\"https://jesus.omreiki.uk/wp-content/uploads/2023/01/Jesus-Healthy-Mikkel.webp\")"},{"role":"person5","data":"none"},{"role":"person6","data":"none"}],"qrngInterval":938,"isPyramid":true,"callClip":"quad","callClipSize":"90","innerBgColorLeft":"","innerBgColorRight":""},

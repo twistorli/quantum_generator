@@ -1,0 +1,30 @@
+name: Live streams
+
+on:
+  # GitHub pauses scheduled workflows after 60 days without repository activity (it emails first);
+  # re-enable it under Actions. generator.js ignores the list once it is over 2 hours old.
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: live-streams
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/live-streams.mjs "$RUNNER_TEMP/live-streams.json"
+      # One commit on an orphan branch, force-pushed, so main's history stays clean.
+      # generator.js reads it from raw.githubusercontent.com (about 5 min cache).
+      - name: Publish to live-data branch
+        run: |
+          mkdir "$RUNNER_TEMP/out" && cd "$RUNNER_TEMP/out"
+          cp ../live-streams.json .
+          git init -q -b live-data
+          git add live-streams.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Update live streams"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" live-data

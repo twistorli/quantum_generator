@@ -1,0 +1,12 @@
+{
+  "channels": [
+    { "name": "EWTN Polska", "channelId": "UCEZ4rFLmTDVCTSJ8gDqOMzQ" },
+    { "name": "Sanctuaire Notre-Dame de Lourdes", "channelId": "UC7zlbnNCnuAPiC3goKcFgUg" },
+    { "name": "Faustyna", "channelId": "UCsHNugP4z9aZC4Tl6n6imzw" },
+    { "name": "321 Relaxing", "channelId": "UCvGwWJ_bcMkHRBuTNCL08cA" }
+  ],
+  "chart": {
+    "name": "Bitcoin / USD chart",
+    "url": "https://s.tradingview.com/widgetembed/?symbol=BITSTAMP%3ABTCUSD&interval=M&range=ALL&hidesidetoolbar=1&symboledit=0&saveimage=0&theme=dark&style=2&timezone=Etc%2FUTC&locale=en"
+  }
+}

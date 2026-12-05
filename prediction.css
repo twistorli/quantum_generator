@@ -539,6 +539,17 @@
     text-align: right;
   }
 
+  .liveSelect {
+    width: 100%;
+  }
+
+  /* Audio-only live stream: the player keeps playing off screen, only its sound is heard. */
+  .aspect-ratio.liveHidden {
+    position: absolute;
+    left: -9999px;
+    width: 320px;
+  }
+
   .coinBody {
     display: flex;
     gap: 10px;
