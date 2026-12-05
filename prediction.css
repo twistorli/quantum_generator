@@ -596,12 +596,14 @@
     cursor: pointer;
   }
 
+  /* Edge to edge: cancel the panel's 10px side padding and keep 16:9 for the wider box. */
   .livePanel .aspect-ratio {
-    margin-top: 6px;
+    margin: 6px -10px 0;
+    width: calc(100% + 20px);
+    padding-bottom: calc(56.25% + 11.25px);
   }
 
   .livePanel .aspect-ratio iframe {
-    border-radius: 8px;
     border: 0;
   }
 
