@@ -7,6 +7,6 @@
   ],
   "chart": {
     "name": "Bitcoin / USD chart",
-    "url": "https://s.tradingview.com/widgetembed/?symbol=BITSTAMP%3ABTCUSD&interval=M&range=ALL&hidesidetoolbar=1&symboledit=0&saveimage=0&theme=dark&style=2&timezone=Etc%2FUTC&locale=en"
+    "url": "https://s.tradingview.com/widgetembed/?symbol=BITSTAMP%3ABTCUSD&interval=M&range=ALL&hidesidetoolbar=1&symboledit=0&saveimage=0&theme=light&style=2&timezone=Etc%2FUTC&locale=en"
   }
 }

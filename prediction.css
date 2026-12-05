@@ -543,6 +543,77 @@
     width: 100%;
   }
 
+  /* The WordPress theme styles inputs as large square uppercase buttons; keep this column compact and rounded. */
+  .liveSection input[type=button],
+  .liveSection input[type=number],
+  .liveSection select {
+    border-radius: 8px;
+    text-transform: none;
+    letter-spacing: normal;
+    padding: 6px 12px;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .liveSection input[type=number] {
+    width: 60px;
+  }
+
+  .hideLivePanel input.active {
+    background: #e6e3fb;
+    border-color: #7f77dd;
+  }
+
+  .livePanel,
+  .jesusLitania {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 12px;
+    padding: 10px;
+    margin: 8px 0 0;
+  }
+
+  .livePanelHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+
+  .liveSection .livePanelClose {
+    border: none;
+    background: none;
+    padding: 0 4px;
+    cursor: pointer;
+  }
+
+  .livePanel .aspect-ratio {
+    margin-top: 6px;
+  }
+
+  .livePanel .aspect-ratio iframe {
+    border-radius: 8px;
+    border: 0;
+  }
+
+  .liveSoundControls,
+  .jesusRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .liveStatus {
+    color: #2e7d32;
+  }
+
+  /* The old live tabs come from the page HTML; hide the empty frame when no site fills them. */
+  #lives:not(:has(li.is_transmission)) {
+    display: none;
+  }
+
   /* Audio-only live stream: the player keeps playing off screen, only its sound is heard. */
   .aspect-ratio.liveHidden {
     position: absolute;
@@ -575,10 +646,6 @@
 
   .jesusLang label {
     font-size: 10px;
-  }
-
-  .jesusLitania {
-    margin-left: 20px;
   }
 
   .quantityPanel {

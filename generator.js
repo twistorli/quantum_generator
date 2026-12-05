@@ -417,8 +417,8 @@ jQuery(document).ready(function ($) {
   var $liveSection = $('<div class="liveSection" ></div>').hide().appendTo($quadrupolePanel);
 
   $(`<div class="hideLivePanel">
-        <input class="hideLiveButton button" type="button" value="Live"  />
-        <input class="hideMantraButton button" type="button" value="Live"  />
+        <input class="hideLiveButton button" type="button" value="📺 Live video"  />
+        <input class="hideMantraButton button" type="button" value="🎧 Live sound/chart"  />
       </div>`).appendTo($liveSection);
 
   // The two LIVE buttons: the first shows a live stream as video, the second plays one as
@@ -426,14 +426,31 @@ jQuery(document).ready(function ($) {
   // every 15 min by .github/workflows/live-streams.yml, so links never need editing.
   const LIVE_STREAMS_URL = 'https://raw.githubusercontent.com/twistorli/quantum_generator/live-data/live-streams.json';
   const livePanels = [
-    { button: '.hideLiveButton', storageKey: 'liveVideoPick', audioOnly: false },
-    { button: '.hideMantraButton', storageKey: 'liveAudioPick', audioOnly: true }
+    { button: '.hideLiveButton', title: '📺 Live video', storageKey: 'liveVideoPick', audioOnly: false },
+    { button: '.hideMantraButton', title: '🎧 Live sound/chart', storageKey: 'liveAudioPick', audioOnly: true }
   ];
 
   livePanels.forEach(panel => {
     panel.$panel = $('<div class="livePanel"></div>').hide().appendTo($liveSection);
-    $(document).on('click', panel.button, () => panel.$panel.toggle());
+    const $header = $('<div class="livePanelHeader"></div>').appendTo(panel.$panel);
+    $('<span>', { text: panel.title }).appendTo($header);
+    $('<input>', { type: 'button', class: 'livePanelClose', value: '✕', title: 'Close' })
+      .on('click', () => closeLivePanel(panel)).appendTo($header);
+    $(document).on('click', panel.button, () => panel.$panel.is(':visible') ? closeLivePanel(panel) : openLivePanel(panel));
   });
+
+  function openLivePanel(panel) {
+    panel.$panel.show();
+    $(panel.button).addClass('active');
+    if (panel.onOpen) panel.onOpen();
+  }
+
+  // Closing a box also stops what is playing in it.
+  function closeLivePanel(panel) {
+    panel.$panel.hide();
+    $(panel.button).removeClass('active');
+    if (panel.stop) panel.stop();
+  }
 
   $.getJSON(LIVE_STREAMS_URL)
     .done(data => livePanels.forEach(panel => renderLivePanel(panel, data)))
@@ -443,7 +460,7 @@ jQuery(document).ready(function ($) {
     // If the scheduled job stops (e.g. GitHub pauses it), don't list streams that have long ended.
     const stale = Date.now() - Date.parse(data.updated) > 2 * 60 * 60 * 1000;
     const $select = $('<select class="liveSelect"></select>').appendTo(panel.$panel);
-    $('<option>', { value: '', text: panel.audioOnly ? '~ Live audio ~' : '~ Live video ~' }).appendTo($select);
+    $('<option>', { value: '', text: 'Choose a stream…' }).appendTo($select);
 
     data.channels.forEach(channel => {
       if (stale || !channel.live.length) {
@@ -452,41 +469,69 @@ jQuery(document).ready(function ($) {
       }
       const $group = $('<optgroup>', { label: channel.name }).appendTo($select);
       channel.live.forEach(stream => {
-        $('<option>', { value: stream.videoId, text: stream.title, 'data-channel': channel.channelId }).appendTo($group);
+        // YouTube titles are long; the full one shows on hover.
+        const text = stream.title.length > 45 ? stream.title.slice(0, 44) + '…' : stream.title;
+        $('<option>', { value: stream.videoId, text: text, title: stream.title, 'data-channel': channel.channelId }).appendTo($group);
       });
     });
     if (data.chart) $('<option>', { value: 'chart', text: data.chart.name }).appendTo($select);
 
-    const $controls = $('<div class="liveControls"></div>').appendTo(panel.$panel);
     const $player = $('<div class="aspect-ratio"></div>').hide().appendTo(panel.$panel);
 
-    const play = () => {
+    // The sound-only player is hidden, so it needs its own Play/Pause; the video uses YouTube's controls.
+    const $soundControls = $('<div class="liveSoundControls"></div>');
+    const $toggle = $('<input>', { type: 'button', class: 'button' }).appendTo($soundControls);
+    const $status = $('<span class="liveStatus">Playing</span>').appendTo($soundControls);
+    if (panel.audioOnly) $soundControls.hide().appendTo(panel.$panel);
+
+    const isPlaying = () => $player.children().length > 0;
+    const refreshSound = () => {
       const value = $select.val();
-      $player.empty().hide();
-      if (!value) return;
-      const src = value === 'chart' ? data.chart.url : `https://www.youtube-nocookie.com/embed/${value}?autoplay=1`;
-      $('<iframe>', {
-        src: src,
-        allow: 'autoplay; encrypted-media; fullscreen',
-        allowfullscreen: true,
-        referrerpolicy: 'strict-origin-when-cross-origin'
-      }).appendTo($player);
-      $player.toggleClass('liveHidden', panel.audioOnly && value !== 'chart').show();
+      $soundControls.toggle(!!value && value !== 'chart');
+      $toggle.val(isPlaying() ? '❚❚ Pause' : '▶ Play');
+      $status.toggle(isPlaying());
     };
 
-    $('<input>', { type: 'button', class: 'button', value: 'Play' }).on('click', play).appendTo($controls);
-    $('<input>', { type: 'button', class: 'button', value: 'Stop' }).on('click', () => $player.empty().hide()).appendTo($controls);
+    const load = autoplay => {
+      const value = $select.val();
+      $player.empty().hide();
+      if (value) {
+        const src = value === 'chart' ? data.chart.url : `https://www.youtube-nocookie.com/embed/${value}?autoplay=${autoplay ? 1 : 0}`;
+        $('<iframe>', {
+          src: src,
+          allow: 'autoplay; encrypted-media; fullscreen',
+          allowfullscreen: true,
+          referrerpolicy: 'strict-origin-when-cross-origin'
+        }).appendTo($player);
+        $player.toggleClass('liveHidden', panel.audioOnly && value !== 'chart').show();
+      }
+      refreshSound();
+    };
+
+    panel.stop = () => {
+      $player.empty().hide();
+      refreshSound();
+    };
+
+    // On opening, show the remembered pick ready to play: browsers block sound that starts by itself,
+    // so the video waits on YouTube's play button and the sound on Play.
+    panel.onOpen = () => {
+      const value = $select.val();
+      if (!isPlaying() && value && (!panel.audioOnly || value === 'chart')) load(false);
+      refreshSound();
+    };
+
+    $toggle.on('click', () => isPlaying() ? panel.stop() : load(true));
 
     $select.on('change', () => {
       const $option = $select.find('option:selected');
       try {
         localStorage.setItem(panel.storageKey, JSON.stringify({ value: $select.val(), channel: $option.data('channel') }));
       } catch (e) { } // localStorage can be blocked (private mode); the pick is then just not remembered
-      play();
+      load(true);
     });
 
-    // Restore the visitor's last pick without starting playback (browsers block autoplay with sound).
-    // If that stream has ended, take another live stream of the same channel.
+    // Restore the visitor's last pick. If that stream has ended, take another live stream of the same channel.
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(panel.storageKey)); } catch (e) { } // blocked or corrupt: start fresh
     if (saved && saved.value) {
@@ -494,7 +539,9 @@ jQuery(document).ready(function ($) {
       const $sameChannel = $select.find('option').filter((i, o) => saved.channel && $(o).data('channel') === saved.channel);
       $select.val(($same.length ? $same : $sameChannel).first().val() || '');
     }
+    if (panel.$panel.is(':visible')) panel.onOpen();
   }
+
 
 
 
@@ -752,8 +799,11 @@ function fetchVideoFrame(streamName) {
   }
 
   var $jesusLitania = $('<div class="jesusLitania" ></div>').appendTo($liveSection);
-  var $affStartButton = $(`<input type="number" class="jesusAmountTextbox" value="4" />`).appendTo($jesusLitania);
-  var $affStartButton = $(`<input type="button" class="jesusStartButton" value="Start" />`).appendTo($jesusLitania);
+  $('<div class="livePanelHeader">🗣 Prayer reader</div>').appendTo($jesusLitania);
+  var $jesusRow = $('<div class="jesusRow">Repeat </div>').appendTo($jesusLitania);
+  var $affStartButton = $(`<input type="number" class="jesusAmountTextbox" value="4" />`).appendTo($jesusRow);
+  $jesusRow.append(' times ');
+  var $affStartButton = $(`<input type="button" class="jesusStartButton" value="Read aloud" />`).appendTo($jesusRow);
 
   var jesusUtter = new SpeechSynthesisUtterance();
   var jesusSynth = window.speechSynthesis;
@@ -812,7 +862,7 @@ function fetchVideoFrame(streamName) {
     }
   }
 
-  var $affStopButton = $(`<input type="button" class="jesusStopButton" value="Stop" />`).appendTo($jesusLitania);
+  var $affStopButton = $(`<input type="button" class="jesusStopButton" value="Stop" />`).appendTo($jesusRow);
 
   $(document).on('click', '.jesusStopButton', function () {
     jesusSynth.cancel();
