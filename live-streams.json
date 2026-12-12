@@ -1,0 +1,61 @@
+{
+  "updated": "2026-12-12T08:20:37.307Z",
+  "channels": [
+    {
+      "name": "EWTN Polska",
+      "channelId": "UCEZ4rFLmTDVCTSJ8gDqOMzQ",
+      "live": [
+        {
+          "videoId": "dnoQ3jpznZk",
+          "title": "Adoracja z Kaplicy Wieczystej Adoracji na Dworcu PKP we Wrocławiu |  EWTN Polska"
+        },
+        {
+          "videoId": "Orc7lHFSqNY",
+          "title": "EWTN Polska | Adoracja Najświętszego Sakramentu z Niepokalanowa, Kaplica Wieczystej Adoracji NA ŻYWO"
+        }
+      ]
+    },
+    {
+      "name": "Sanctuaire Notre-Dame de Lourdes",
+      "channelId": "UC7zlbnNCnuAPiC3goKcFgUg",
+      "live": [
+        {
+          "videoId": "nf_ftXpw6r4",
+          "title": "🔴Lourdes | Déposer et brûler un cierge à Lourdes | Place and light a candle"
+        },
+        {
+          "videoId": "ESNa1vdHcYY",
+          "title": "🔴Lourdes+ | Le Sanctuaire Notre-Dame de Lourdes en direct."
+        }
+      ]
+    },
+    {
+      "name": "Faustyna",
+      "channelId": "UCsHNugP4z9aZC4Tl6n6imzw",
+      "live": [
+        {
+          "videoId": "qHLiYKCQOXc",
+          "title": "Koronka do Miłosierdzia Bożego, Msza św., Godzina Miłosierdzia, Różaniec, Sanktuarium w Łagiewnikach"
+        }
+      ]
+    },
+    {
+      "name": "321 Relaxing",
+      "channelId": "UCvGwWJ_bcMkHRBuTNCL08cA",
+      "live": [
+        {
+          "videoId": "gf6SK0NObfI",
+          "title": "Ocean Meditation – Calm Sea and Soothing Ocean Waves Scene and Sounds - Sunny Tropical Beach"
+        },
+        {
+          "videoId": "OuxruRBfVjo",
+          "title": "Sleeping Music - Relax Your Mind To Fall Asleep - Deep Sleep"
+        }
+      ]
+    }
+  ],
+  "chart": {
+    "name": "Bitcoin / USD chart",
+    "url": "https://s.tradingview.com/widgetembed/?symbol=BITSTAMP%3ABTCUSD&interval=M&range=ALL&hidesidetoolbar=1&symboledit=0&saveimage=0&theme=light&style=2&timezone=Etc%2FUTC&locale=en"
+  }
+}
