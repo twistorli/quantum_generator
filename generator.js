@@ -419,6 +419,7 @@ jQuery(document).ready(function ($) {
   $(`<div class="hideLivePanel">
         <input class="hideLiveButton button" type="button" value="Live video"  />
         <input class="hideMantraButton button" type="button" value="Live sound/chart"  />
+        <input class="hidePrayerButton button" type="button" value="Prayer reader"  />
       </div>`).appendTo($liveSection);
 
   // The two LIVE buttons: the first shows a live stream as video, the second plays one as
@@ -800,7 +801,7 @@ function fetchVideoFrame(streamName) {
   }
 
   var $jesusLitania = $('<div class="jesusLitania" ></div>').appendTo($liveSection);
-  $('<div class="livePanelHeader">Prayer reader</div>').appendTo($jesusLitania);
+  var $prayerHeader = $('<div class="livePanelHeader"><span>Prayer reader</span></div>').appendTo($jesusLitania);
   var $jesusRow = $('<div class="jesusRow">Repeat </div>').appendTo($jesusLitania);
   var $affStartButton = $(`<input type="number" class="jesusAmountTextbox" value="4" />`).appendTo($jesusRow);
   $jesusRow.append(' times ');
@@ -885,6 +886,16 @@ function fetchVideoFrame(streamName) {
       </div>
     `).appendTo($jesusLanguages);
   });
+
+  // Closed by default, like the live panels; closing also stops the reading.
+  const prayerPanel = {
+    button: '.hidePrayerButton',
+    $panel: $jesusLitania.add($jesusLanguages).hide(),
+    stop: () => $('.jesusStopButton').trigger('click')
+  };
+  $('<input>', { type: 'button', class: 'livePanelClose', value: '✕', title: 'Close' })
+    .on('click', () => closeLivePanel(prayerPanel)).appendTo($prayerHeader);
+  $(document).on('click', prayerPanel.button, () => prayerPanel.$panel.is(':visible') ? closeLivePanel(prayerPanel) : openLivePanel(prayerPanel));
 
   // Create the container section
   const $videoChooserSection = $('<div class="videoChooserSection"></div>').appendTo($(".maincontainer"));
