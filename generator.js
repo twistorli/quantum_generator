@@ -436,14 +436,16 @@ jQuery(document).ready(function ($) {
 
   livePanels.forEach(panel => {
     panel.$panel = $('<div class="livePanel liveBox"></div>').hide().appendTo($liveSection);
-    $('<input>', { type: 'button', class: 'livePanelClose', value: '✕', title: 'Close' })
-      .on('click', () => closeLivePanel(panel)).appendTo(panel.$panel);
     panel.$menu = $('<div class="liveMenu"></div>').hide().appendTo($liveButtons);
+    // The box has no close button of its own (space is short); it is closed from its pick list.
+    const $close = $('<input>', { type: 'button', class: 'button liveMenuClose', value: 'Close', title: 'Close the box' })
+      .on('click', () => { closeLivePanel(panel); panel.$menu.hide(); }).appendTo(panel.$menu);
     $(document).on('click', panel.button, () => {
       const open = !panel.$menu.is(':visible');
       $('.liveMenu').hide();
       panel.$menu.toggle(open);
       if (open && panel.onMenu) panel.onMenu();
+      $close.toggle(panel.$panel.is(':visible'));
     });
   });
 
