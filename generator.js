@@ -418,15 +418,15 @@ jQuery(document).ready(function ($) {
 
   var $liveSection = $('<div class="liveSection" ></div>').hide().appendTo($quadrupolePanel);
 
-  $(`<div class="hideLivePanel">
+  const $liveButtons = $(`<div class="hideLivePanel">
         <input class="hideLiveButton button" type="button" value="Video" title="Live video" />
         <input class="hideMantraButton button" type="button" value="Sound" title="Live sound/chart" />
         <input class="hidePrayerButton button" type="button" value="Prayer" title="Prayer reader" />
         <input class="hideClockButton button" type="button" value="Clock" title="Clock" />
       </div>`).appendTo($liveSection);
 
-  // The two LIVE buttons: the first shows a live stream as video, the second plays one as
-  // sound only (or shows the chart). The list of streams that are live right now is refreshed
+  // The two LIVE buttons open a pick list under the buttons: the first shows the chosen stream as a
+  // bare video box, the second plays one as sound only (or shows the chart), with no box. The list of streams that are live right now is refreshed
   // every 15 min by .github/workflows/live-streams.yml, so links never need editing.
   const LIVE_STREAMS_URL = 'https://raw.githubusercontent.com/twistorli/quantum_generator/live-data/live-streams.json';
   const livePanels = [
@@ -435,13 +435,19 @@ jQuery(document).ready(function ($) {
   ];
 
   livePanels.forEach(panel => {
-    panel.$panel = $('<div class="livePanel"></div>').hide().appendTo($liveSection);
-    const $header = $('<div class="livePanelHeader"></div>').appendTo(panel.$panel);
-    $('<span>', { text: panel.title }).appendTo($header);
+    panel.$panel = $('<div class="livePanel liveBox"></div>').hide().appendTo($liveSection);
     $('<input>', { type: 'button', class: 'livePanelClose', value: '✕', title: 'Close' })
-      .on('click', () => closeLivePanel(panel)).appendTo($header);
-    $(document).on('click', panel.button, () => panel.$panel.is(':visible') ? closeLivePanel(panel) : openLivePanel(panel));
+      .on('click', () => closeLivePanel(panel)).appendTo(panel.$panel);
+    panel.$menu = $('<div class="liveMenu"></div>').hide().appendTo($liveButtons);
+    $(document).on('click', panel.button, () => {
+      const open = !panel.$menu.is(':visible');
+      $('.liveMenu').hide();
+      panel.$menu.toggle(open);
+      if (open && panel.onMenu) panel.onMenu();
+    });
   });
+
+  $(document).on('click', e => { if (!$(e.target).closest('.hideLivePanel').length) $('.liveMenu').hide(); });
 
   function openLivePanel(panel) {
     panel.$panel.show();
@@ -449,7 +455,7 @@ jQuery(document).ready(function ($) {
     if (panel.onOpen) panel.onOpen();
   }
 
-  // Closing a box also stops what is playing in it.
+  // Closing a box also stops what is playing in it; sound without a box plays on until paused.
   function closeLivePanel(panel) {
     panel.$panel.hide();
     $(panel.button).removeClass('active');
@@ -464,7 +470,7 @@ jQuery(document).ready(function ($) {
     // If the scheduled job stops (e.g. GitHub pauses it), don't list streams that have long ended.
     // GitHub often runs the 15-minute schedule only every few hours, so allow a day.
     const stale = Date.now() - Date.parse(data.updated) > 24 * 60 * 60 * 1000;
-    const $select = $('<select class="liveSelect"></select>').appendTo(panel.$panel);
+    const $select = $('<select class="liveSelect"></select>').appendTo(panel.$menu);
     $('<option>', { value: '', text: 'Choose a stream…' }).appendTo($select);
 
     data.channels.forEach(channel => {
@@ -481,13 +487,14 @@ jQuery(document).ready(function ($) {
     });
     if (data.chart) $('<option>', { value: 'chart', text: data.chart.name }).appendTo($select);
 
-    const $player = $('<div class="aspect-ratio"></div>').hide().appendTo(panel.$panel);
+    // Sound plays from outside the box, which stays closed; only the chart needs the box.
+    const $player = $('<div class="aspect-ratio"></div>').hide().appendTo(panel.audioOnly ? $liveSection : panel.$panel);
 
     // The sound-only player is hidden, so it needs its own Play/Pause; the video uses YouTube's controls.
     const $soundControls = $('<div class="liveSoundControls"></div>');
     const $toggle = $('<input>', { type: 'button', class: 'button' }).appendTo($soundControls);
     const $status = $('<span class="liveStatus">Playing</span>').appendTo($soundControls);
-    if (panel.audioOnly) $soundControls.hide().appendTo(panel.$panel);
+    if (panel.audioOnly) $soundControls.hide().appendTo(panel.$menu);
 
     const isPlaying = () => $player.children().length > 0;
     const refreshSound = () => {
@@ -495,6 +502,7 @@ jQuery(document).ready(function ($) {
       $soundControls.toggle(!!value && value !== 'chart');
       $toggle.val(isPlaying() ? 'Pause' : 'Play');
       $status.toggle(isPlaying());
+      if (panel.audioOnly) $(panel.button).toggleClass('active', isPlaying());
     };
 
     const load = autoplay => {
@@ -509,6 +517,9 @@ jQuery(document).ready(function ($) {
           referrerpolicy: 'strict-origin-when-cross-origin'
         }).appendTo($player);
         $player.toggleClass('liveHidden', panel.audioOnly && value !== 'chart').show();
+        if (panel.audioOnly) $player.appendTo(value === 'chart' ? panel.$panel : $liveSection);
+        if (!panel.audioOnly || value === 'chart') openLivePanel(panel);
+        else panel.$panel.hide();
       }
       refreshSound();
     };
@@ -518,11 +529,10 @@ jQuery(document).ready(function ($) {
       refreshSound();
     };
 
-    // On opening, show the remembered pick ready to play: browsers block sound that starts by itself,
-    // so the video waits on YouTube's play button and the sound on Play.
-    panel.onOpen = () => {
-      const value = $select.val();
-      if (!isPlaying() && value && (!panel.audioOnly || value === 'chart')) load(false);
+    // On opening the list, show the remembered video ready to play: browsers block sound that starts
+    // by itself, so the video waits on YouTube's play button and the sound on Play.
+    panel.onMenu = () => {
+      if (!panel.audioOnly && !isPlaying() && $select.val()) load(false);
       refreshSound();
     };
 
@@ -534,6 +544,7 @@ jQuery(document).ready(function ($) {
         localStorage.setItem(panel.storageKey, JSON.stringify({ value: $select.val(), channel: $option.data('channel') }));
       } catch (e) { } // localStorage can be blocked (private mode); the pick is then just not remembered
       load(true);
+      if (!panel.audioOnly) panel.$menu.hide();
     });
 
     // Restore the visitor's last pick. If that stream has ended, take another live stream of the same channel.
@@ -544,7 +555,6 @@ jQuery(document).ready(function ($) {
       const $sameChannel = $select.find('option').filter((i, o) => saved.channel && $(o).data('channel') === saved.channel);
       $select.val(($same.length ? $same : $sameChannel).first().val() || '');
     }
-    if (panel.$panel.is(':visible')) panel.onOpen();
   }
 
 

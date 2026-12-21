@@ -607,18 +607,19 @@
   }
 
   /* The clock app sizes itself to the frame, shrinking to keep both dragons in view. */
+  /* Takes whatever height the column has left, so it shrinks when other panels open above it;
+     the clock centres and sizes itself to the frame. */
   .livePanel.clockPanel {
     padding: 0;
     overflow: hidden;
-    /* Centred in the height left below the buttons */
-    margin: auto 0;
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
   }
 
   .clockFrame {
-    display: block;
+    flex: 1;
     width: 100%;
-    /* Most of the column's height, so the clock can be enlarged without cutting off its controls */
-    height: calc(100vh - 70px);
     border: 0;
     /* The theme gives iframes a bottom margin */
     margin: 0;
@@ -630,8 +631,8 @@
     border: 1px solid #ff9b51;
     color: #5c150a;
     border-radius: 12px;
-    padding: 10px;
-    margin: 8px 0 0;
+    padding: 6px 8px;
+    margin: 6px 0 0;
   }
 
   .livePanelHeader {
@@ -639,7 +640,66 @@
     justify-content: space-between;
     align-items: center;
     font-weight: bold;
-    margin-bottom: 6px;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  /* Pick list of the Video and Sound buttons: drops over the column under the buttons */
+  .hideLivePanel {
+    position: relative;
+  }
+
+  .liveMenu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    padding: 6px 8px;
+    background: #ffd8bc;
+    border: 1px solid #ff9b51;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+
+  .liveMenu .liveSelect {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .liveSection .liveMenu select,
+  .liveSection .liveMenu input[type=button] {
+    padding: 3px 8px;
+    font-size: 13px;
+  }
+
+  .liveMenu .liveSoundControls {
+    margin-top: 0;
+    flex-wrap: nowrap;
+  }
+
+  /* Video and chart box: only the player, with a small close button in its corner */
+  .livePanel.liveBox {
+    position: relative;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .liveSection .liveBox input.livePanelClose {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    padding: 2px 7px;
+    font-size: 13px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 50%;
   }
 
   .liveSection input.livePanelClose {
@@ -649,8 +709,13 @@
     cursor: pointer;
   }
 
+  /* Capping the width caps the 16:9 height too, so the video stays small in the widened column */
   .livePanel .aspect-ratio {
-    margin-top: 6px;
+    max-width: calc(28vh * 16 / 9);
+    height: auto;
+    padding-bottom: 0;
+    aspect-ratio: 16 / 9;
+    margin: 0 auto;
   }
 
   .livePanel .aspect-ratio iframe {
