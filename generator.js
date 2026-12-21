@@ -174,11 +174,13 @@ jQuery(document).ready(function ($) {
       // Vertical middle relative to ancestor top:
       var middleRelativeToAncestor = $('.mirrorFrame').length ? containerHeight / 2 : (containerOffset + containerHeight / 2) - ancestorOffset;
       gradVerCenter = `${middleRelativeToAncestor}px`;
+      // Horizontal middle too, so the light stays under the generator when the clock slides it left
+      var gradHorCenter = $('.mirrorFrame').length ? '50%' : `${$('.quadrupoleImage').offset().left + $('.quadrupoleImage').outerWidth() / 2 - $ancestor.offset().left}px`;
       
       // }
 
       // parametry: color, jasność, przezroczystość, obwiednia, promień, kąt
-      gradient = `conic-gradient(from 0deg at 50% ${gradVerCenter}, ${col1}, ${col2}, ${col3}, ${col1}, ${col2}, ${col3}, ${col1})`
+      gradient = `conic-gradient(from 0deg at ${gradHorCenter} ${gradVerCenter}, ${col1}, ${col2}, ${col3}, ${col1}, ${col2}, ${col3}, ${col1})`
       //conic-gradient(from 45deg, ${col1}, ${col2}, ${col3}, ${col1}, ${col2}, ${col3}, ${col1})`
 
       const targetBackgroundClass = $('.mirrorFrame').length ? '.content.original, .mirrorFrame' : pageSelector;
@@ -420,6 +422,7 @@ jQuery(document).ready(function ($) {
         <input class="hideLiveButton button" type="button" value="Video" title="Live video" />
         <input class="hideMantraButton button" type="button" value="Sound" title="Live sound/chart" />
         <input class="hidePrayerButton button" type="button" value="Prayer" title="Prayer reader" />
+        <input class="hideClockButton button" type="button" value="Clock" title="Clock" />
       </div>`).appendTo($liveSection);
 
   // The two LIVE buttons: the first shows a live stream as video, the second plays one as
@@ -896,6 +899,18 @@ function fetchVideoFrame(streamName) {
   $('<input>', { type: 'button', class: 'livePanelClose', value: '✕', title: 'Close' })
     .on('click', () => closeLivePanel(prayerPanel)).appendTo($prayerHeader);
   $(document).on('click', prayerPanel.button, () => prayerPanel.$panel.is(':visible') ? closeLivePanel(prayerPanel) : openLivePanel(prayerPanel));
+
+  // The clock is its own app (twistorli/clock_beats), linked rather than copied so its updates show up here.
+  // It loads only while open, and closing removes it so its ticking stops.
+  const CLOCK_URL = 'https://twistorli.github.io/clock_beats/clock/?embed';
+  const $clockFrame = $('<iframe class="clockFrame" allow="autoplay; fullscreen"></iframe>');
+  const clockPanel = {
+    button: '.hideClockButton',
+    $panel: $('<div class="livePanel clockPanel"></div>').append($clockFrame).hide().appendTo($liveSection),
+    onOpen: () => { $clockFrame.attr('src', CLOCK_URL); $('body').addClass('clockOpen'); },
+    stop: () => { $clockFrame.removeAttr('src'); $('body').removeClass('clockOpen'); }
+  };
+  $(document).on('click', clockPanel.button, () => clockPanel.$panel.is(':visible') ? closeLivePanel(clockPanel) : openLivePanel(clockPanel));
 
   // Create the container section
   const $videoChooserSection = $('<div class="videoChooserSection"></div>').appendTo($(".maincontainer"));

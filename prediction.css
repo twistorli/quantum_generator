@@ -581,6 +581,49 @@
     border-color: #5c152f;
   }
 
+  /* Clock open: the generator slides left until its square touches the screen edge. The live column
+     is moved back to the screen's right edge and widened into the freed space, so the clock gets room. */
+  body.clockOpen .maincontainer {
+    transform: translateX(calc((100vh - 100vw)/2));
+  }
+
+  body.clockOpen .liveSection {
+    transform: translateX(calc((100vw - 100vh)/2));
+    width: calc(100vw - 100vh - 23px) !important;
+  }
+
+  /* Keep the left panel's toggle on screen; it then sits over the generator's left edge. */
+  body.clockOpen .videoChooserSection {
+    transform: translateX(calc((100vw - 100vh)/2));
+  }
+
+  body.clockOpen .hoverChooserButton {
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  body.clockOpen .hoverChooserButton:hover {
+    opacity: 1;
+  }
+
+  /* The clock app sizes itself to the frame, shrinking to keep both dragons in view. */
+  .livePanel.clockPanel {
+    padding: 0;
+    overflow: hidden;
+    /* Centred in the height left below the buttons */
+    margin: auto 0;
+  }
+
+  .clockFrame {
+    display: block;
+    width: 100%;
+    /* Most of the column's height, so the clock can be enlarged without cutting off its controls */
+    height: calc(100vh - 70px);
+    border: 0;
+    /* The theme gives iframes a bottom margin */
+    margin: 0;
+  }
+
   .livePanel,
   .jesusLitania {
     background: #ffd8bc;
