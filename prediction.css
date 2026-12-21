@@ -687,7 +687,7 @@
     accent-color: #ff9b51;
   }
 
-  /* Video and chart box: only the player, with a small close button in its corner */
+  /* Video and chart box: only the player; it is closed from its pick list */
   .livePanel.liveBox {
     position: relative;
     padding: 0;
@@ -695,16 +695,9 @@
     border: 0;
   }
 
-  .liveSection .liveBox input.livePanelClose {
-    position: absolute;
-    top: 0;
-    right: 0;
-    z-index: 1;
-    padding: 2px 7px;
-    font-size: 13px;
-    color: #fff;
-    background: rgba(0, 0, 0, 0.55);
-    border-radius: 50%;
+  /* Last in the pick list, after the picker */
+  .liveMenu .liveMenuClose {
+    order: 1;
   }
 
   .liveSection input.livePanelClose {
