@@ -417,9 +417,9 @@ jQuery(document).ready(function ($) {
   var $liveSection = $('<div class="liveSection" ></div>').hide().appendTo($quadrupolePanel);
 
   $(`<div class="hideLivePanel">
-        <input class="hideLiveButton button" type="button" value="Live video"  />
-        <input class="hideMantraButton button" type="button" value="Live sound/chart"  />
-        <input class="hidePrayerButton button" type="button" value="Prayer reader"  />
+        <input class="hideLiveButton button" type="button" value="Video" title="Live video" />
+        <input class="hideMantraButton button" type="button" value="Sound" title="Live sound/chart" />
+        <input class="hidePrayerButton button" type="button" value="Prayer" title="Prayer reader" />
       </div>`).appendTo($liveSection);
 
   // The two LIVE buttons: the first shows a live stream as video, the second plays one as
