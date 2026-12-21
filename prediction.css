@@ -536,9 +536,17 @@
     width: 100%;
   }
 
+  /* Short labels and tight padding keep the three buttons on one row in the narrow column. */
   .hideLivePanel {
     width: 100%;
-    text-align: right;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .liveSection .hideLivePanel input[type=button] {
+    padding: 6px 8px;
   }
 
   .liveSelect {
@@ -641,8 +649,9 @@
     width: 50px;
   }
 
+  /* A fixed height clipped rows that wrap in the narrow column. */
   .jesusLang {
-    height: 18px;
+    min-height: 18px;
   }
 
   .jesusLang img {
