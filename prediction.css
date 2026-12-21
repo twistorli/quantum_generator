@@ -682,6 +682,11 @@
     flex-wrap: nowrap;
   }
 
+  .liveVolume {
+    width: 80px;
+    accent-color: #ff9b51;
+  }
+
   /* Video and chart box: only the player, with a small close button in its corner */
   .livePanel.liveBox {
     position: relative;

@@ -494,6 +494,19 @@ jQuery(document).ready(function ($) {
     const $soundControls = $('<div class="liveSoundControls"></div>');
     const $toggle = $('<input>', { type: 'button', class: 'button' }).appendTo($soundControls);
     const $status = $('<span class="liveStatus">Playing</span>').appendTo($soundControls);
+    // The player is a YouTube embed, so its volume is set through YouTube's embed API (enablejsapi=1).
+    let volume = 100;
+    try { volume = Number(localStorage.getItem('liveAudioVolume') || 100); } catch (e) { } // blocked: full volume
+    const $volume = $('<input>', { type: 'range', class: 'liveVolume', min: 0, max: 100, value: volume, title: 'Volume' }).appendTo($soundControls);
+    const sendVolume = () => {
+      const frame = $player.find('iframe')[0];
+      if (frame) frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [volume] }), '*');
+    };
+    $volume.on('input', () => {
+      volume = Number($volume.val());
+      try { localStorage.setItem('liveAudioVolume', volume); } catch (e) { }
+      sendVolume();
+    });
     if (panel.audioOnly) $soundControls.hide().appendTo(panel.$menu);
 
     const isPlaying = () => $player.children().length > 0;
@@ -509,13 +522,13 @@ jQuery(document).ready(function ($) {
       const value = $select.val();
       $player.empty().hide();
       if (value) {
-        const src = value === 'chart' ? data.chart.url : `https://www.youtube-nocookie.com/embed/${value}?autoplay=${autoplay ? 1 : 0}`;
+        const src = value === 'chart' ? data.chart.url : `https://www.youtube-nocookie.com/embed/${value}?autoplay=${autoplay ? 1 : 0}&enablejsapi=1`;
         $('<iframe>', {
           src: src,
           allow: 'autoplay; encrypted-media; fullscreen',
           allowfullscreen: true,
           referrerpolicy: 'strict-origin-when-cross-origin'
-        }).appendTo($player);
+        }).on('load', () => { sendVolume(); setTimeout(sendVolume, 1500); }).appendTo($player); // the player is ready a moment after the page loads
         $player.toggleClass('liveHidden', panel.audioOnly && value !== 'chart').show();
         if (panel.audioOnly) $player.appendTo(value === 'chart' ? panel.$panel : $liveSection);
         if (!panel.audioOnly || value === 'chart') openLivePanel(panel);
