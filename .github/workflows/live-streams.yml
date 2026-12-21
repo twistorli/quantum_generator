@@ -2,9 +2,10 @@ name: Live streams
 
 on:
   # GitHub pauses scheduled workflows after 60 days without repository activity (it emails first);
-  # re-enable it under Actions. generator.js ignores the list once it is over 2 hours old.
+  # re-enable it under Actions. generator.js ignores the list once it is over a day old.
+  # Off the hour: GitHub delays or drops scheduled runs most at the top of the hour.
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
   # Publish config changes (channels, chart URL) at once instead of waiting for the schedule.
   push:

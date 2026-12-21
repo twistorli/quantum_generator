@@ -417,8 +417,8 @@ jQuery(document).ready(function ($) {
   var $liveSection = $('<div class="liveSection" ></div>').hide().appendTo($quadrupolePanel);
 
   $(`<div class="hideLivePanel">
-        <input class="hideLiveButton button" type="button" value="📺 Live video"  />
-        <input class="hideMantraButton button" type="button" value="🎧 Live sound/chart"  />
+        <input class="hideLiveButton button" type="button" value="Live video"  />
+        <input class="hideMantraButton button" type="button" value="Live sound/chart"  />
       </div>`).appendTo($liveSection);
 
   // The two LIVE buttons: the first shows a live stream as video, the second plays one as
@@ -426,8 +426,8 @@ jQuery(document).ready(function ($) {
   // every 15 min by .github/workflows/live-streams.yml, so links never need editing.
   const LIVE_STREAMS_URL = 'https://raw.githubusercontent.com/twistorli/quantum_generator/live-data/live-streams.json';
   const livePanels = [
-    { button: '.hideLiveButton', title: '📺 Live video', storageKey: 'liveVideoPick', audioOnly: false },
-    { button: '.hideMantraButton', title: '🎧 Live sound/chart', storageKey: 'liveAudioPick', audioOnly: true }
+    { button: '.hideLiveButton', title: 'Live video', storageKey: 'liveVideoPick', audioOnly: false },
+    { button: '.hideMantraButton', title: 'Live sound/chart', storageKey: 'liveAudioPick', audioOnly: true }
   ];
 
   livePanels.forEach(panel => {
@@ -458,7 +458,8 @@ jQuery(document).ready(function ($) {
 
   function renderLivePanel(panel, data) {
     // If the scheduled job stops (e.g. GitHub pauses it), don't list streams that have long ended.
-    const stale = Date.now() - Date.parse(data.updated) > 2 * 60 * 60 * 1000;
+    // GitHub often runs the 15-minute schedule only every few hours, so allow a day.
+    const stale = Date.now() - Date.parse(data.updated) > 24 * 60 * 60 * 1000;
     const $select = $('<select class="liveSelect"></select>').appendTo(panel.$panel);
     $('<option>', { value: '', text: 'Choose a stream…' }).appendTo($select);
 
@@ -488,7 +489,7 @@ jQuery(document).ready(function ($) {
     const refreshSound = () => {
       const value = $select.val();
       $soundControls.toggle(!!value && value !== 'chart');
-      $toggle.val(isPlaying() ? '❚❚ Pause' : '▶ Play');
+      $toggle.val(isPlaying() ? 'Pause' : 'Play');
       $status.toggle(isPlaying());
     };
 
@@ -799,7 +800,7 @@ function fetchVideoFrame(streamName) {
   }
 
   var $jesusLitania = $('<div class="jesusLitania" ></div>').appendTo($liveSection);
-  $('<div class="livePanelHeader">🗣 Prayer reader</div>').appendTo($jesusLitania);
+  $('<div class="livePanelHeader">Prayer reader</div>').appendTo($jesusLitania);
   var $jesusRow = $('<div class="jesusRow">Repeat </div>').appendTo($jesusLitania);
   var $affStartButton = $(`<input type="number" class="jesusAmountTextbox" value="4" />`).appendTo($jesusRow);
   $jesusRow.append(' times ');
