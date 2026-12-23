@@ -581,28 +581,28 @@
     border-color: #5c152f;
   }
 
-  /* Clock open: the generator slides left until its square touches the screen edge. The live column
-     is moved back to the screen's right edge and widened into the freed space, so the clock gets room. */
-  body.clockOpen .maincontainer {
-    transform: translateX(calc((100vh - 100vw)/2));
+  /* The generator slides left by --slide: at 1 (the clock's default) its square touches the screen edge.
+     The live column is moved back to the screen's right edge and widened into the freed space. */
+  body.panelsSlid .maincontainer {
+    transform: translateX(calc((100vh - 100vw)/2 * var(--slide)));
   }
 
-  body.clockOpen .liveSection {
-    transform: translateX(calc((100vw - 100vh)/2));
-    width: calc(100vw - 100vh - 23px) !important;
+  body.panelsSlid .liveSection {
+    transform: translateX(calc((100vw - 100vh)/2 * var(--slide)));
+    width: calc((100vw - 100vh)/2 * (1 + var(--slide)) - 23px) !important;
   }
 
   /* Keep the left panel's toggle on screen; it then sits over the generator's left edge. */
-  body.clockOpen .videoChooserSection {
-    transform: translateX(calc((100vw - 100vh)/2));
+  body.panelsSlid .videoChooserSection {
+    transform: translateX(calc((100vw - 100vh)/2 * var(--slide)));
   }
 
-  body.clockOpen .hoverChooserButton {
+  body.panelsSlid .hoverChooserButton {
     opacity: 0;
     transition: opacity 0.2s;
   }
 
-  body.clockOpen .hoverChooserButton:hover {
+  body.panelsSlid .hoverChooserButton:hover {
     opacity: 1;
   }
 
@@ -623,6 +623,55 @@
     border: 0;
     /* The theme gives iframes a bottom margin */
     margin: 0;
+  }
+
+  /* Bars for resizing the panels, seen only under the mouse */
+  .panelBar {
+    display: none;
+    z-index: 4;
+    opacity: 0;
+    transition: opacity 0.2s;
+    background: #ff9b51;
+    background-clip: content-box;
+    box-sizing: border-box;
+    touch-action: none;
+  }
+
+  .panelBar:hover,
+  .panelsResizing .panelBar:active {
+    opacity: 1;
+  }
+
+  /* Touch screens have no hover */
+  @media (hover: none) {
+    .panelBar {
+      opacity: 0.6;
+    }
+  }
+
+  .heightBar {
+    position: relative;
+    flex: none;
+    height: 14px;
+    padding: 5px 0;
+    /* Takes the place of the gap above the next panel */
+    margin-bottom: -10px;
+    cursor: row-resize;
+  }
+
+  .widthBar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    padding: 0 6px 0 0;
+    cursor: col-resize;
+  }
+
+  /* Frames would swallow the mouse during a drag */
+  .panelsResizing iframe {
+    pointer-events: none;
   }
 
   .livePanel,
@@ -707,9 +756,9 @@
     cursor: pointer;
   }
 
-  /* Capping the width caps the 16:9 height too, so the video stays small in the widened column */
+  /* Capping the width caps the 16:9 height too, so the video leaves room for the clock */
   .livePanel .aspect-ratio {
-    max-width: calc(28vh * 16 / 9);
+    max-width: calc(var(--videoHeight) * 16 / 9);
     height: auto;
     padding-bottom: 0;
     aspect-ratio: 16 / 9;

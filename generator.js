@@ -451,10 +451,67 @@ jQuery(document).ready(function ($) {
 
   $(document).on('click', e => { if (!$(e.target).closest('.hideLivePanel').length) $('.liveMenu').hide(); });
 
+  // Draggable bars: one under the boxes sets the video height, one on the column's left edge sets how
+  // far the generator slides left to give the column room (0 = centred, 1 = at the screen edge). The
+  // slide is kept apart for the clock and for a video alone. Double-click resets a bar.
+  const $heightBar = $('<div class="panelBar heightBar" title="Drag to resize, double-click to reset"></div>').appendTo($liveSection);
+  const $widthBar = $('<div class="panelBar widthBar" title="Drag to resize, double-click to reset"></div>').appendTo($liveSection);
+  let panelSizes = {};
+  try { panelSizes = JSON.parse(localStorage.getItem('livePanelSizes')) || {}; } catch (e) { } // blocked or corrupt: defaults
+  const slideKey = () => $('.clockPanel').is(':visible') ? 'clockSlide' : 'videoSlide';
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  function layoutPanels() {
+    const clockOpen = $('.clockPanel').is(':visible');
+    const boxOpen = $('.liveBox').is(':visible');
+    const slide = clockOpen || boxOpen ? panelSizes[slideKey()] ?? (clockOpen ? 1 : 0) : 0;
+    $('body').toggleClass('panelsSlid', slide > 0);
+    document.body.style.setProperty('--slide', slide);
+    document.body.style.setProperty('--videoHeight', `${panelSizes.videoHeight ?? 28}vh`);
+    $heightBar.toggle(boxOpen);
+    $widthBar.toggle(clockOpen || boxOpen);
+  }
+
+  // resize(event, size at the start of the drag, start event) returns the new size
+  function dragBar($bar, sizeKey, currentSize, resize) {
+    $bar.on('pointerdown', down => {
+      down.preventDefault();
+      const start = currentSize();
+      $bar[0].setPointerCapture(down.pointerId);
+      $('body').addClass('panelsResizing');
+      $bar.on('pointermove', move => {
+        panelSizes[sizeKey()] = resize(move, start, down);
+        layoutPanels();
+      });
+    }).on('lostpointercapture', () => {
+      $bar.off('pointermove');
+      $('body').removeClass('panelsResizing');
+      savePanelSizes();
+    }).on('dblclick', () => {
+      delete panelSizes[sizeKey()];
+      layoutPanels();
+      savePanelSizes();
+    });
+  }
+
+  function savePanelSizes() {
+    try { localStorage.setItem('livePanelSizes', JSON.stringify(panelSizes)); } catch (e) { }
+  }
+
+  // Starts from the height on screen, which a narrow column can keep below the saved one.
+  // The top limit leaves the clock some room; with video and chart both open, both change.
+  dragBar($heightBar, () => 'videoHeight',
+    () => $('.liveBox:visible .aspect-ratio').height() / window.innerHeight * 100,
+    (move, start, down) => clamp(start + (move.clientY - down.clientY) / $('.liveBox:visible').length / window.innerHeight * 100, 10, 70));
+  dragBar($widthBar, slideKey,
+    () => Number(document.body.style.getPropertyValue('--slide')),
+    (move, start, down) => clamp(start + (down.clientX - move.clientX) / ((window.innerWidth - window.innerHeight) / 2), 0, 1));
+
   function openLivePanel(panel) {
     panel.$panel.show();
     $(panel.button).addClass('active');
     if (panel.onOpen) panel.onOpen();
+    layoutPanels();
   }
 
   // Closing a box also stops what is playing in it; sound without a box plays on until paused.
@@ -462,6 +519,7 @@ jQuery(document).ready(function ($) {
     panel.$panel.hide();
     $(panel.button).removeClass('active');
     if (panel.stop) panel.stop();
+    layoutPanels();
   }
 
   $.getJSON(LIVE_STREAMS_URL)
@@ -535,6 +593,7 @@ jQuery(document).ready(function ($) {
         if (panel.audioOnly) $player.appendTo(value === 'chart' ? panel.$panel : $liveSection);
         if (!panel.audioOnly || value === 'chart') openLivePanel(panel);
         else panel.$panel.hide();
+        layoutPanels();
       }
       refreshSound();
     };
@@ -932,8 +991,8 @@ function fetchVideoFrame(streamName) {
   const clockPanel = {
     button: '.hideClockButton',
     $panel: $('<div class="livePanel clockPanel"></div>').append($clockFrame).hide().appendTo($liveSection),
-    onOpen: () => { $clockFrame.attr('src', CLOCK_URL); $('body').addClass('clockOpen'); },
-    stop: () => { $clockFrame.removeAttr('src'); $('body').removeClass('clockOpen'); }
+    onOpen: () => $clockFrame.attr('src', CLOCK_URL),
+    stop: () => $clockFrame.removeAttr('src')
   };
   $(document).on('click', clockPanel.button, () => clockPanel.$panel.is(':visible') ? closeLivePanel(clockPanel) : openLivePanel(clockPanel));
 
