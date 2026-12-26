@@ -581,22 +581,27 @@
     border-color: #5c152f;
   }
 
-  /* The generator slides left by --slide: at 1 (the clock's default) its square touches the screen edge.
-     The live column is moved back to the screen's right edge and widened into the freed space. */
-  body.panelsSlid .maincontainer {
-    transform: translateX(calc((100vh - 100vw)/2 * var(--slide)));
+  /* --slide widens the live column: at 1 (the clock's default) it takes all the space beside the generator.
+     --shift keeps the generator in the middle of what is left of the column; the 6.5px is half the column's
+     13px clearance. The live column and left panel are moved back to the screen's edges. */
+  body.panelsOpen {
+    --shift: max(0px, (100vw - 100vh)/4 * (1 + var(--slide)) - 6.5px);
+  }
+
+  body.panelsOpen .maincontainer {
+    transform: translateX(calc(-1 * var(--shift)));
+  }
+
+  body.panelsOpen .liveSection,
+  body.panelsOpen .videoChooserSection {
+    transform: translateX(var(--shift));
   }
 
   body.panelsSlid .liveSection {
-    transform: translateX(calc((100vw - 100vh)/2 * var(--slide)));
     width: calc((100vw - 100vh)/2 * (1 + var(--slide)) - 23px) !important;
   }
 
-  /* Keep the left panel's toggle on screen; it then sits over the generator's left edge. */
-  body.panelsSlid .videoChooserSection {
-    transform: translateX(calc((100vw - 100vh)/2 * var(--slide)));
-  }
-
+  /* The left panel's toggle can then sit over the generator's left edge. */
   body.panelsSlid .hoverChooserButton {
     opacity: 0;
     transition: opacity 0.2s;
