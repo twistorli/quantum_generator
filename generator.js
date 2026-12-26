@@ -174,7 +174,7 @@ jQuery(document).ready(function ($) {
       // Vertical middle relative to ancestor top:
       var middleRelativeToAncestor = $('.mirrorFrame').length ? containerHeight / 2 : (containerOffset + containerHeight / 2) - ancestorOffset;
       gradVerCenter = `${middleRelativeToAncestor}px`;
-      // Horizontal middle too, so the light stays under the generator when the clock slides it left
+      // Horizontal middle too, so the light stays under the generator when an open panel moves it left
       var gradHorCenter = $('.mirrorFrame').length ? '50%' : `${$('.quadrupoleImage').offset().left + $('.quadrupoleImage').outerWidth() / 2 - $ancestor.offset().left}px`;
       
       // }
@@ -451,9 +451,10 @@ jQuery(document).ready(function ($) {
 
   $(document).on('click', e => { if (!$(e.target).closest('.hideLivePanel').length) $('.liveMenu').hide(); });
 
-  // Draggable bars: one under the boxes sets the video height, one on the column's left edge sets how
-  // far the generator slides left to give the column room (0 = centred, 1 = at the screen edge). The
-  // slide is kept apart for the clock and for a video alone. Double-click resets a bar.
+  // Draggable bars: one under the boxes sets the video height, one on the column's left edge sets the
+  // column's width (0 = the space beside a centred generator, 1 = all free space). The generator stays
+  // in the middle of the space left of the column. The width is kept apart for the clock and for a
+  // video alone. Double-click resets a bar.
   const $heightBar = $('<div class="panelBar heightBar" title="Drag to resize, double-click to reset"></div>').appendTo($liveSection);
   const $widthBar = $('<div class="panelBar widthBar" title="Drag to resize, double-click to reset"></div>').appendTo($liveSection);
   let panelSizes = {};
@@ -465,7 +466,7 @@ jQuery(document).ready(function ($) {
     const clockOpen = $('.clockPanel').is(':visible');
     const boxOpen = $('.liveBox').is(':visible');
     const slide = clockOpen || boxOpen ? panelSizes[slideKey()] ?? (clockOpen ? 1 : 0) : 0;
-    $('body').toggleClass('panelsSlid', slide > 0);
+    $('body').toggleClass('panelsOpen', clockOpen || boxOpen).toggleClass('panelsSlid', slide > 0);
     document.body.style.setProperty('--slide', slide);
     document.body.style.setProperty('--videoHeight', `${panelSizes.videoHeight ?? 28}vh`);
     $heightBar.toggle(boxOpen);
